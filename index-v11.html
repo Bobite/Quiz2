@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizLive — Quiz Situationnel Interactif</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--indigo);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .pin-highlight {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--indigo);
+    }
+
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-btn.active { background: var(--text); color: #fff; }
+    .nav-btn.editor.active { background: var(--indigo); color: #fff; }
+    .nav-btn.host.active { background: var(--emerald); color: #fff; }
+    .nav-btn.player.active { background: var(--amber); color: #fff; }
+
+    .save-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-light);
+      color: var(--emerald);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #6d28d9);
+      color: #fff;
+      border-radius: 24px;
+      padding: 32px 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 { margin: 8px 0 12px; font-size: 30px; line-height: 1.2; }
+    .hero p { margin: 0 0 20px; color: #e0e7ff; max-width: 720px; font-size: 16px; }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-white { background: #fff; color: var(--indigo); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-slate { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--rose-light); color: var(--rose); border: 1px solid #fecdd3; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+
+    @media (max-width: 900px) {
+      .col-6, .col-8, .col-4 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .card-hover:hover { border-color: var(--indigo); }
+
+    .step-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .context-box {
+      background: var(--indigo-light);
+      border-left: 4px solid var(--indigo);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 16px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .context-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--indigo);
+      margin-bottom: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .q-item.editing { border-color: var(--indigo); background: var(--indigo-light); }
+
+    .q-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+
+    .opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+    .opt-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .c-A { background: #e11d48; }
+    .c-B { background: #0284c7; }
+    .c-C { background: #d97706; }
+    .c-D { background: #059669; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .option-card {
+      border-radius: 14px;
+      padding: 14px;
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .option-card.dimmed { opacity: 0.45; }
+    .option-card.correct-ring { outline: 4px solid #0f172a; }
+
+    .explanation-box {
+      background: var(--emerald-light);
+      border: 2px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .explanation-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+
+    .host-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 20px;
+    }
+
+    .timer-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-box.paused { background: var(--amber-light); color: var(--amber); }
+
+    .participant-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .mobile-wrap { max-width: 440px; margin: 0 auto; }
+
+    .qr-holder {
+      display: inline-flex;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin: 8px 0;
+    }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .participant-locked-banner {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .bake-banner {
+      background: var(--emerald-light);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      // Conservation exacte de la clé v7 pour récupérer automatiquement toutes tes questions sauvegardées dans ton navigateur !
+      var STORAGE_KEY = "quizlive_standalone_v7";
+      var FALLBACK_KEYS = [
+        "quizlive_standalone_v7",
+        "quizlive_standalone_v10",
+        "quizlive_standalone_v9",
+        "quizlive_standalone_v8",
+        "quizlive_standalone_v6",
+        "quizlive_standalone_v5",
+        "quizlive_standalone_v4",
+        "quizlive_standalone_v3",
+        "quizlive_state_v2",
+        "quizlive_state_v1"
+      ];
+
+      var PALETTE = [
+        { id: "A", label: "Rouge", cls: "c-A" },
+        { id: "B", label: "Bleu", cls: "c-B" },
+        { id: "C", label: "Ambre", cls: "c-C" },
+        { id: "D", label: "Émeraude", cls: "c-D" }
+      ];
+
+      /*__QUIZ_DATA_START__*/
+      var BAKED_AT = 0;
+      var DEFAULT_TITLE = "Quiz Situationnel Interactif";
+      var DEFAULT_QUESTIONS = [
+        {
+          id: "q1",
+          question: "Quelle réaction adoptez-vous en premier ?",
+          context: "Vous animez un atelier de 12 personnes. À la 5e minute, un participant coupe la parole pour poser une question hors sujet qui risque d'embarquer tout le groupe.",
+          timeLimit: 25,
+          points: 1000,
+          explanation: "Recadrer avec bienveillance tout en notant la question pour un temps dédié permet de garder le cap sans frustrer la personne.",
+          options: [
+            { id: "A", text: "Reformuler, noter sur un parking à questions et revenir au sujet" },
+            { id: "B", text: "Laisser la discussion dériver pendant 20 minutes" },
+            { id: "C", text: "Couper sèchement la parole sans explication" },
+            { id: "D", text: "Annuler la suite de l'atelier" }
+          ],
+          correctOptionId: "A"
+        },
+        {
+          id: "q2",
+          question: "Comment relancez-vous l'engagement du groupe ?",
+          context: "Après une explication technique un peu dense, vous constatez que la moitié des participants regarde son téléphone et que personne n'intervient.",
+          timeLimit: 20,
+          points: 1000,
+          explanation: "Poser une mise en situation concrète ou un vote rapide remet immédiatement chacun en action plutôt que de répéter la théorie.",
+          options: [
+            { id: "A", text: "Répéter la même diapositive plus lentement" },
+            { id: "B", text: "Lancer un cas concret ou une question flash à voter" },
+            { id: "C", text: "Faire la morale sur l'usage des téléphones" },
+            { id: "D", text: "Mettre fin à la session immédiatement" }
+          ],
+          correctOptionId: "B"
+        },
+        {
+          id: "q3",
+          question: "Quelle décision prenez-vous juste avant la question suivante ?",
+          context: "Une bonne réponse vient d'être révélée, mais deux personnes hésitent encore entre deux options et souhaitent comprendre la nuance.",
+          timeLimit: 20,
+          points: 1200,
+          explanation: "Utiliser la pause et l'explication post-réponse pour clarifier la nuance ancre l'apprentissage avant de passer manuellement à la suite.",
+          options: [
+            { id: "A", text: "Passer aussitôt à la question suivante sans répondre" },
+            { id: "B", text: "Ignorer les deux personnes qui hésitent" },
+            { id: "C", text: "Expliquer la nuance grâce à l'encadré puis passer à la suite" },
+            { id: "D", text: "Supprimer la question du quiz" }
+          ],
+          correctOptionId: "C"
+        }
+      ];
+      /*__QUIZ_DATA_END__*/
+
+      var DEFAULT_BOTS = [
+        { id: "bot-1", name: "Camille", score: 0, lastDelta: 0, lastAnswer: null },
+        { id: "bot-2", name: "Lucas", score: 0, lastDelta: 0, lastAnswer: null },
+        { id: "bot-3", name: "Inès", score: 0, lastDelta: 0, lastAnswer: null }
+      ];
+
+      function cloneDefaultQuestions() {
+        return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      }
+
+      function cloneDefaultBots() {
+        return JSON.parse(JSON.stringify(DEFAULT_BOTS));
+      }
+
+      function makePin() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      function normalizeQuestions(arr) {
+        if (!Array.isArray(arr) || arr.length === 0) return cloneDefaultQuestions();
+        return arr.map(function (q, idx) {
+          return {
+            id: q.id || "q-" + (idx + 1),
+            question: q.question || "",
+            context: typeof q.context === "string" ? q.context : "",
+            timeLimit: Number(q.timeLimit) || 20,
+            points: Number(q.points) || 1000,
+            explanation: typeof q.explanation === "string" ? q.explanation : "",
+            options: Array.isArray(q.options) && q.options.length >= 2 ? q.options : DEFAULT_QUESTIONS[0].options,
+            correctOptionId: q.correctOptionId || "A"
+          };
+        });
+      }
+
+      function isParticipantLink() {
+        var params = new URLSearchParams(window.location.search);
+        return params.get("mode") === "play" || Boolean(params.get("pin"));
+      }
+
+      function findSavedState() {
+        for (var i = 0; i < FALLBACK_KEYS.length; i++) {
+          var k = FALLBACK_KEYS[i];
+          var raw = localStorage.getItem(k);
+          if (raw) {
+            try {
+              var parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+                return parsed;
+              }
+            } catch (e) {}
+          }
+        }
+        return null;
+      }
+
+      function loadState() {
+        var params = new URLSearchParams(window.location.search);
+        var urlPin = params.get("pin");
+        var forcePlay = params.get("mode") === "play" || Boolean(urlPin);
+
+        try {
+          var parsed = findSavedState();
+          if (parsed) {
+            var useBaked = BAKED_AT > 0 && forcePlay && BAKED_AT > (parsed.bakedAt || 0);
+            return {
+              bakedAt: useBaked ? BAKED_AT : (parsed.bakedAt || BAKED_AT),
+              view: forcePlay ? "player" : (parsed.view || "home"),
+              quizTitle: useBaked ? DEFAULT_TITLE : (parsed.quizTitle || DEFAULT_TITLE),
+              questions: useBaked ? cloneDefaultQuestions() : normalizeQuestions(parsed.questions),
+              pin: urlPin || parsed.pin || makePin(),
+              customBaseUrl: parsed.customBaseUrl || "",
+              sessionStatus: parsed.sessionStatus || "lobby",
+              currentQuestionIndex: typeof parsed.currentQuestionIndex === "number" ? parsed.currentQuestionIndex : 0,
+              timeLeft: typeof parsed.timeLeft === "number" ? parsed.timeLeft : 20,
+              participants: Array.isArray(parsed.participants) ? parsed.participants : cloneDefaultBots()
+            };
+          }
+        } catch (err) {
+          console.warn("Lecture localStorage impossible :", err);
+        }
+
+        return {
+          bakedAt: BAKED_AT,
+          view: forcePlay ? "player" : "home",
+          quizTitle: DEFAULT_TITLE,
+          questions: cloneDefaultQuestions(),
+          pin: urlPin || makePin(),
+          customBaseUrl: "",
+          sessionStatus: "lobby",
+          currentQuestionIndex: 0,
+          timeLeft: 20,
+          participants: cloneDefaultBots()
+        };
+      }
+
+      var state = loadState();
+      var lockedParticipantMode = isParticipantLink();
+
+      var editor = {
+        editingId: null,
+        question: "",
+        context: "",
+        timeLimit: 20,
+        points: 1000,
+        explanation: "",
+        correctOptionId: "A",
+        options: [
+          { id: "A", text: "" },
+          { id: "B", text: "" },
+          { id: "C", text: "" },
+          { id: "D", text: "" }
+        ]
+      };
+
+      var player = {
+        pinInput: state.pin,
+        name: "",
+        joinedId: null,
+        selectedAnswerId: null
+      };
+
+      function resetEditorFields() {
+        editor = {
+          editingId: null,
+          question: "",
+          context: "",
+          timeLimit: 20,
+          points: 1000,
+          explanation: "",
+          correctOptionId: "A",
+          options: [{ id: "A", text: "" }, { id: "B", text: "" }, { id: "C", text: "" }, { id: "D", text: "" }]
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn("Sauvegarde localStorage impossible :", err);
+        }
+      }
+
+      function updateState(updater) {
+        if (typeof updater === "function") {
+          state = updater(state);
+        } else {
+          state = Object.assign({}, state, updater);
+        }
+        if (lockedParticipantMode) {
+          state.view = "player";
+        }
+        saveState();
+        render();
+      }
+
+      function exportBakedHtml() {
+        var cloneDoc = document.documentElement.cloneNode(true);
+        var appDiv = cloneDoc.querySelector("#app");
+        if (appDiv) appDiv.innerHTML = "";
+        var htmlStr = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+        var safeTitle = JSON.stringify(state.quizTitle || "Quiz Situationnel Interactif").replace(/<\//g, "<\\/");
+        var safeQuestions = JSON.stringify(state.questions, null, 2).replace(/<\//g, "<\\/");
+        var nowTs = Date.now();
+        var replacement =
+          "/*__QUIZ_DATA_START__*/\n" +
+          "      var BAKED_AT = " + nowTs + ";\n" +
+          "      var DEFAULT_TITLE = " + safeTitle + ";\n" +
+          "      var DEFAULT_QUESTIONS = " + safeQuestions + ";\n" +
+          "      /*__QUIZ_DATA_END__*/";
+        htmlStr = htmlStr.replace(/\/\*__QUIZ_DATA_START__\*\/[\s\S]*?\/\*__QUIZ_DATA_END__\*\//, function () {
+          return replacement;
+        });
+        var blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === STORAGE_KEY && e.newValue) {
+          try {
+            var incoming = JSON.parse(e.newValue);
+            state = Object.assign({}, incoming, { view: lockedParticipantMode ? "player" : state.view });
+            render();
+          } catch (err) {
+            console.warn("Sync multi-onglets :", err);
+          }
+        }
+      });
+
+      setInterval(function () {
+        if (state.sessionStatus !== "active") return;
+        if (state.timeLeft <= 1) {
+          updateState({ timeLeft: 0, sessionStatus: "revealed" });
+        } else {
+          updateState({ timeLeft: state.timeLeft - 1 });
+        }
+      }, 1000);
+
+      function getJoinUrl() {
+        var custom = (state.customBaseUrl || "").trim();
+        var base = custom ? custom : (window.location.protocol === "file:" ? "index.html" : window.location.href.split("?")[0]);
+        var sep = base.indexOf("?") >= 0 ? "&" : "?";
+        return base + sep + "mode=play&pin=" + encodeURIComponent(state.pin);
+      }
+
+      function getQrImageUrl(joinUrl, size) {
+        return "https://api.qrserver.com/v1/create-qr-code/?size=" + size + "x" + size + "&data=" + encodeURIComponent(joinUrl);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function startQuiz() {
+        var first = state.questions[0];
+        player.selectedAnswerId = null;
+        updateState(function (prev) {
+          return Object.assign({}, prev, {
+            sessionStatus: "active",
+            currentQuestionIndex: 0,
+            timeLeft: first ? first.timeLimit : 20,
+            participants: prev.participants.map(function (p) {
+              return Object.assign({}, p, { score: 0, lastDelta: 0, lastAnswer: null });
+            })
+          });
+        });
+      }
+
+      function goToQuestion(idx) {
+        player.selectedAnswerId = null;
+        updateState(function (prev) {
+          if (idx < 0) {
+            return Object.assign({}, prev, {
+              sessionStatus: "lobby",
+              currentQuestionIndex: 0,
+              timeLeft: prev.questions[0] ? prev.questions[0].timeLimit : 20
+            });
+          }
+          if (idx >= prev.questions.length) {
+            return Object.assign({}, prev, { sessionStatus: "finished" });
+          }
+          var q = prev.questions[idx];
+          return Object.assign({}, prev, {
+            sessionStatus: "active",
+            currentQuestionIndex: idx,
+            timeLeft: q.timeLimit,
+            participants: prev.participants.map(function (p) {
+              return Object.assign({}, p, { lastAnswer: null, lastDelta: 0 });
+            })
+          });
+        });
+      }
+
+      function renderHome() {
+        return (
+          '<div class="hero">' +
+            '<span class="hero-tag">QUIZ SITUATIONNEL • SALLE D&#39;ATTENTE • PILOTAGE MANUEL</span>' +
+            "<h1>Animez vos quiz situationnels avec QR Code et salle d'attente</h1>" +
+            "<p>Quand les participants scannent le QR Code, ils arrivent directement dans la salle d'attente pour saisir leur pseudo et répondre aux questions. Sur votre ordinateur, vous voyez les connectés et lancez l'activité quand vous êtes prêt.</p>" +
+            '<div class="row-flex" style="justify-content:flex-start;">' +
+              '<button class="btn btn-white" id="goEditorBtn">Personnaliser mes questions</button>' +
+              '<button class="btn btn-emerald" id="goHostBtn">Ouvrir la salle &amp; l&#39;écran présentateur</button>' +
+            "</div>" +
+          "</div>" +
+          '<div class="grid-3">' +
+            '<div class="card card-hover" id="cardEditor" style="cursor:pointer;">' +
+              '<div class="step-circle">1</div>' +
+              '<h2 style="margin:0 0 6px;">Éditeur Situationnel</h2>' +
+              '<p style="color:var(--muted);font-size:14px;margin:0 0 12px;">Rédigez le titre, le contexte de situation, les choix, l&#39;explication et exportez votre index.html prêt pour GitHub.</p>' +
+              '<strong style="color:var(--indigo);font-size:13px;">Ouvrir l&#39;éditeur →</strong>' +
+            "</div>" +
+            '<div class="card card-hover" id="cardHost" style="cursor:pointer;">' +
+              '<div class="step-circle">2</div>' +
+              '<h2 style="margin:0 0 6px;">Écran Présentateur &amp; Salle</h2>' +
+              '<p style="color:var(--muted);font-size:14px;margin:0 0 12px;">Voyez les personnes connectées en temps réel, lancez l&#39;activité, mettez en pause et affichez l&#39;explication.</p>' +
+              '<strong style="color:var(--emerald);font-size:13px;">Ouvrir l&#39;écran présentateur →</strong>' +
+            "</div>" +
+            '<div class="card card-hover" id="cardPlayer" style="cursor:pointer;">' +
+              '<div class="step-circle">3</div>' +
+              '<h2 style="margin:0 0 6px;">Salle d&#39;Attente Participant</h2>' +
+              '<p style="color:var(--muted);font-size:14px;margin:0 0 12px;">Aperçu de l&#39;écran smartphone : saisie du pseudo en salle d&#39;attente puis réponses uniquement.</p>' +
+              '<strong style="color:var(--amber);font-size:13px;">Aperçu participant →</strong>' +
+            "</div>" +
+          "</div>" +
+          '<div class="card row-flex">' +
+            "<div>" +
+              '<h3 style="margin:0 0 4px;">Sauvegarde locale &amp; réinitialisation</h3>' +
+              '<p style="margin:0;color:var(--muted);font-size:13px;">Vos questions créées dans la version v7 sont automatiquement récupérées dans ce navigateur.</p>' +
+            "</div>" +
+            '<button class="btn btn-danger" id="resetAllBtn">Réinitialiser tout</button>' +
+          "</div>"
+        );
+      }
+
+      function renderEditor() {
+        var listHtml = state.questions
+          .map(function (q, idx) {
+            var isEditing = editor.editingId === q.id;
+            return (
+              '<div class="q-item ' + (isEditing ? "editing" : "") + '">' +
+                '<div style="font-size:12px;color:var(--muted);font-weight:700;">Q' + (idx + 1) + " • " + q.timeLimit + "s • " + q.points + " pts</div>" +
+                '<div style="font-weight:800;margin:3px 0;">' + escapeHtml(q.question) + "</div>" +
+                (q.context
+                  ? '<div style="font-size:12px;color:var(--indigo);margin-bottom:3px;">📋 Contexte : ' + escapeHtml(q.context) + "</div>"
+                  : "") +
+                (q.explanation
+                  ? '<div style="font-size:12px;color:var(--emerald);">💡 Explication : ' + escapeHtml(q.explanation) + "</div>"
+                  : "") +
+                '<div class="q-actions">' +
+                  '<button class="btn btn-sm btn-slate" data-move="' + idx + ':-1" ' + (idx === 0 ? "disabled" : "") + ">↑</button>" +
+                  '<button class="btn btn-sm btn-slate" data-move="' + idx + ':1" ' + (idx === state.questions.length - 1 ? "disabled" : "") + ">↓</button>" +
+                  '<button class="btn btn-sm btn-indigo" data-edit="' + escapeHtml(q.id) + '">Éditer</button>' +
+                  '<button class="btn btn-sm btn-slate" data-dup="' + escapeHtml(q.id) + '">Copier</button>' +
+                  '<button class="btn btn-sm btn-danger" data-del="' + escapeHtml(q.id) + '">Supprimer</button>' +
+                "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        var optsHtml = editor.options
+          .map(function (opt, i) {
+            var pal = PALETTE[i];
+            var checked = editor.correctOptionId === opt.id ? "checked" : "";
+            return (
+              '<div class="opt-row">' +
+                '<input type="radio" name="correctOpt" value="' + opt.id + '" ' + checked + ' title="Bonne réponse" />' +
+                '<span class="opt-badge ' + pal.cls + '">' + opt.id + "</span>" +
+                '<input type="text" data-opt="' + opt.id + '" value="' + escapeHtml(opt.text) + '" placeholder="Réponse ' + opt.id + (i < 2 ? " (obligatoire)" : " (optionnelle)") + '" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;" />' +
+              "</div>"
+            );
+          })
+          .join("");
+
+        var timeOptions = [10, 15, 20, 25, 30, 45, 60]
+          .map(function (s) {
+            return '<option value="' + s + '" ' + (editor.timeLimit === s ? "selected" : "") + ">" + s + " secondes</option>";
+          })
+          .join("");
+
+        var pointOptions = [500, 1000, 1200, 1500, 2000]
+          .map(function (pt) {
+            return '<option value="' + pt + '" ' + (editor.points === pt ? "selected" : "") + ">" + pt + " pts</option>";
+          })
+          .join("");
+
+        return (
+          '<div class="grid-12">' +
+            '<div class="col-6">' +
+              '<div class="card" style="margin-bottom:18px;">' +
+                '<div class="row-flex" style="margin-bottom:12px;">' +
+                  '<h2 style="margin:0;font-size:18px;">Session &amp; Sauvegarde</h2>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<button class="btn btn-sm btn-slate" id="exportJsonBtn">Exporter JSON</button>' +
+                    '<label class="btn btn-sm btn-indigo" style="margin:0;">Importer JSON<input type="file" id="importJsonInput" accept="application/json" style="display:none;" /></label>' +
+                  "</div>" +
+                "</div>" +
+                '<div class="field" style="margin-bottom:0;">' +
+                  "<label>Titre du quiz</label>" +
+                  '<input type="text" id="quizTitleInput" value="' + escapeHtml(state.quizTitle) + '" />' +
+                "</div>" +
+                '<div class="bake-banner">' +
+                  '<div style="font-size:12px;color:var(--text);max-width:300px;"><strong>Pour GitHub :</strong> intégrez vos questions directement dans le fichier <code>index.html</code>.</div>' +
+                  '<button type="button" class="btn btn-sm btn-emerald" id="exportBakedHtmlBtn">Télécharger index.html (questions intégrées)</button>' +
+                "</div>" +
+              "</div>" +
+              '<div class="card">' +
+                '<div class="row-flex" style="margin-bottom:12px;">' +
+                  '<h3 style="margin:0;">Questions (' + state.questions.length + ")</h3>" +
+                  '<button class="btn btn-sm btn-indigo" id="newQuestionBtn">+ Nouvelle question</button>' +
+                "</div>" +
+                listHtml +
+              "</div>" +
+            "</div>" +
+            '<div class="col-6">' +
+              '<form class="card" id="questionForm">' +
+                '<h2 style="margin:0 0 14px;font-size:18px;">' + (editor.editingId ? "Modifier la mise en situation" : "Ajouter une mise en situation") + "</h2>" +
+                '<div class="field">' +
+                  "<label>Titre / intitulé de la question *</label>" +
+                  '<textarea id="draftQuestion" rows="2" required placeholder="Ex. Quelle décision prenez-vous face à cette situation ?">' + escapeHtml(editor.question) + "</textarea>" +
+                "</div>" +
+                '<div class="field">' +
+                  "<label>Contexte de la question (affiché sous le titre)</label>" +
+                  '<textarea id="draftContext" rows="3" placeholder="Décrivez le contexte, le scénario ou les contraintes de la situation...">' + escapeHtml(editor.context) + "</textarea>" +
+                "</div>" +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+                  '<div class="field"><label>Chronomètre (secondes)</label><select id="draftTime">' + timeOptions + "</select></div>" +
+                  '<div class="field"><label>Points de base</label><select id="draftPoints">' + pointOptions + "</select></div>" +
+                "</div>" +
+                '<div class="field">' +
+                  "<label>Propositions (cochez le bouton radio de la bonne réponse)</label>" +
+                  optsHtml +
+                "</div>" +
+                '<div class="field">' +
+                  "<label>Fenêtre d&#39;explication (affichée après révélation)</label>" +
+                  '<textarea id="draftExplanation" rows="3" placeholder="Expliquez pourquoi c&#39;est la bonne réponse...">' + escapeHtml(editor.explanation) + "</textarea>" +
+                "</div>" +
+                '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+                  (editor.editingId ? '<button type="button" class="btn btn-slate" id="cancelEditBtn">Annuler</button>' : "") +
+                  '<button type="submit" class="btn btn-indigo">' + (editor.editingId ? "Enregistrer" : "Ajouter la question") + "</button>" +
+                "</div>" +
+              "</form>" +
+            "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderHost() {
+        var q = state.questions[state.currentQuestionIndex] || state.questions[0];
+        var sorted = state.participants.slice().sort(function (a, b) { return b.score - a.score; });
+        var joinUrl = getJoinUrl();
+        var qrImgUrl = getQrImageUrl(joinUrl, 160);
+
+        var stageHtml = "";
+        if (state.sessionStatus === "lobby") {
+          stageHtml =
+            '<div style="text-align:center;padding:24px 8px;">' +
+              '<span class="hero-tag" style="background:var(--indigo-light);color:var(--indigo);">SALLE D&#39;ATTENTE OUVERTE</span>' +
+              '<h1 style="margin:12px 0 8px;font-size:28px;">' + escapeHtml(state.quizTitle) + "</h1>" +
+              '<p style="color:var(--muted);max-width:480px;margin:0 auto 20px;">Les participants scannent le QR Code pour entrer leur pseudo dans la salle d&#39;attente. Consultez la liste des connectés à droite et lancez l&#39;activité quand vous êtes prêt.</p>' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">' +
+                '<button class="btn btn-emerald" id="startQuizBtn">Lancer l&#39;activité (Question 1 / ' + state.questions.length + ")</button>" +
+                '<button class="btn btn-slate" id="addBotBtn">+ Ajouter un participant test</button>' +
+              "</div>" +
+            "</div>";
+        } else if (state.sessionStatus === "finished") {
+          var rows = sorted
+            .map(function (p, i) {
+              return (
+                '<div class="participant-row" style="' + (i === 0 ? "background:var(--amber-light);border:1px solid #fcd34d;font-weight:800;" : "") + '">' +
+                  "<span>#" + (i + 1) + " — " + escapeHtml(p.name) + "</span>" +
+                  '<span style="color:var(--indigo);font-weight:800;">' + p.score + " pts</span>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          stageHtml =
+            '<div style="text-align:center;padding:16px 8px;">' +
+              '<span class="hero-tag" style="background:var(--amber-light);color:var(--amber);">PODIUM FINAL</span>' +
+              '<h2 style="margin:10px 0 16px;font-size:28px;">Classement général</h2>' +
+              '<div style="max-width:460px;margin:0 auto 20px;text-align:left;">' + rows + "</div>" +
+              '<button class="btn btn-indigo" id="restartQuizBtn">Relancer l&#39;activité</button>' +
+            "</div>";
+        } else if (q) {
+          var answeredCount = state.participants.filter(function (p) { return Boolean(p.lastAnswer); }).length;
+          var totalCount = Math.max(1, state.participants.length);
+          var correctOpt = q.options.find(function (o) { return o.id === q.correctOptionId; });
+
+          var contextHtml = q.context
+            ? '<div class="context-box">' +
+                '<div class="context-label">📋 Contexte de la situation</div>' +
+                '<div>' + escapeHtml(q.context) + "</div>" +
+              "</div>"
+            : "";
+
+          var cardsHtml = q.options
+            .map(function (opt, i) {
+              var pal = PALETTE[i] || PALETTE[0];
+              var cnt = state.participants.filter(function (p) { return p.lastAnswer === opt.id; }).length;
+              var pct = Math.round((cnt / totalCount) * 100);
+              var isCorrect = opt.id === q.correctOptionId;
+              var extraCls = state.sessionStatus === "revealed" ? (isCorrect ? "correct-ring" : "dimmed") : "";
+
+              return (
+                '<div class="option-card ' + pal.cls + " " + extraCls + '">' +
+                  '<div style="display:flex;align-items:center;gap:10px;">' +
+                    '<span style="background:rgba(0,0,0,0.2);padding:3px 9px;border-radius:8px;">' + opt.id + "</span>" +
+                    "<span>" + escapeHtml(opt.text) + "</span>" +
+                  "</div>" +
+                  (state.sessionStatus === "revealed"
+                    ? '<span style="background:rgba(0,0,0,0.25);padding:3px 9px;border-radius:999px;font-size:12px;">' + cnt + " (" + pct + "%) " + (isCorrect ? "✓" : "") + "</span>"
+                    : "") +
+                "</div>"
+              );
+            })
+            .join("");
+
+          var explanationHtml =
+            state.sessionStatus === "revealed"
+              ? '<div class="explanation-box">' +
+                  '<div class="explanation-title">💡 Explication — Bonne réponse : ' + escapeHtml(q.correctOptionId) + (correctOpt ? " (" + escapeHtml(correctOpt.text) + ")" : "") + "</div>" +
+                  '<div style="font-size:14px;color:var(--text);">' +
+                    escapeHtml(
+                      q.explanation
+                        ? q.explanation
+                        : "Bonne réponse : " + q.correctOptionId + ". Vous pouvez saisir une explication détaillée dans l'Éditeur."
+                    ) +
+                  "</div>" +
+                "</div>"
+              : "";
+
+          stageHtml =
+            "<div>" +
+              '<div class="row-flex">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span style="background:var(--text);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;">Question ' + (state.currentQuestionIndex + 1) + " / " + state.questions.length + "</span>" +
+                  (state.sessionStatus === "paused"
+                    ? '<span style="background:var(--amber-light);color:var(--amber);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;">⏸ En pause (questions / échanges)</span>'
+                    : "") +
+                "</div>" +
+                '<div style="display:flex;align-items:center;gap:10px;">' +
+                  '<span style="font-size:12px;font-weight:700;color:var(--muted);">' + answeredCount + " / " + state.participants.length + " réponses</span>" +
+                  '<div class="timer-box ' + (state.sessionStatus === "paused" ? "paused" : "") + '">' + state.timeLeft + "s</div>" +
+                "</div>" +
+              "</div>" +
+              '<h2 style="margin:14px 0 6px;font-size:24px;line-height:1.25;">' + escapeHtml(q.question) + "</h2>" +
+              contextHtml +
+              '<div class="options-grid">' + cardsHtml + "</div>" +
+              explanationHtml +
+            "</div>";
+        }
+
+        var controlsLeft = "";
+        if (state.sessionStatus !== "lobby") {
+          controlsLeft += '<button class="btn btn-sm btn-slate" id="prevQBtn">← Précédente</button>';
+          controlsLeft += '<button class="btn btn-sm btn-slate" id="backToLobbyBtn">Salle d&#39;attente</button>';
+        }
+        if (state.sessionStatus === "active" || state.sessionStatus === "paused") {
+          controlsLeft +=
+            '<button class="btn btn-sm ' + (state.sessionStatus === "paused" ? "btn-emerald" : "btn-amber") + '" id="pauseBtn">' +
+              (state.sessionStatus === "paused" ? "▶ Reprendre" : "⏸ Pause") +
+            "</button>";
+          controlsLeft += '<button class="btn btn-sm btn-indigo" id="revealBtn">Révéler + Explication</button>';
+          controlsLeft += '<button class="btn btn-sm btn-slate" id="simBotsBtn">Simuler réponses</button>';
+        }
+        if (state.sessionStatus === "revealed") {
+          controlsLeft +=
+            '<button class="btn btn-sm btn-indigo" id="nextQBtn">' +
+              (state.currentQuestionIndex + 1 < state.questions.length
+                ? "Passer à la question suivante →"
+                : "Voir le podium final →") +
+            "</button>";
+        }
+
+        var participantsHtml = sorted
+          .map(function (p, i) {
+            return (
+              '<div class="participant-row">' +
+                "<span><strong>" + (i + 1) + ".</strong> " + escapeHtml(p.name) + (p.lastAnswer ? ' <span style="font-size:11px;color:var(--emerald);font-weight:700;">(répondu)</span>' : "") + "</span>" +
+                '<span style="font-weight:800;color:var(--indigo);">' + p.score + " pts</span>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        return (
+          '<div class="grid-12">' +
+            '<div class="col-8">' +
+              '<div class="card">' +
+                stageHtml +
+                '<div class="host-toolbar">' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + controlsLeft + "</div>" +
+                  '<button class="btn btn-sm btn-slate" id="testMobileBtn">Aperçu Salle Participant →</button>' +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="col-4">' +
+              '<div class="card" style="text-align:center;margin-bottom:18px;">' +
+                '<div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Scanner pour entrer en salle</div>' +
+                '<div class="pin-highlight" style="font-size:28px;letter-spacing:0.12em;">PIN ' + escapeHtml(state.pin) + "</div>" +
+                '<div class="qr-holder"><img src="' + escapeHtml(qrImgUrl) + '" alt="QR Code participant" width="160" height="160" style="display:block;border-radius:8px;" /></div>' +
+                '<div style="font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:8px;">' + escapeHtml(joinUrl) + "</div>" +
+                '<div class="field" style="text-align:left;margin-top:6px;margin-bottom:0;">' +
+                  "<label>URL publique de ton site</label>" +
+                  '<input type="url" id="customUrlInput" value="' + escapeHtml(state.customBaseUrl) + '" placeholder="https://bobite.github.io/Quiz/" />' +
+                "</div>" +
+              "</div>" +
+              '<div class="card">' +
+                '<div class="row-flex" style="margin-bottom:10px;">' +
+                  '<h3 style="margin:0;font-size:15px;">Personnes connectées (' + sorted.length + ")</h3>" +
+                  '<button class="btn btn-sm btn-slate" id="quickAddBotBtn">+ Test</button>' +
+                "</div>" +
+                participantsHtml +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderPlayer() {
+        var q = state.questions[state.currentQuestionIndex] || state.questions[0];
+        var sorted = state.participants.slice().sort(function (a, b) { return b.score - a.score; });
+        var me = state.participants.find(function (p) { return p.id === player.joinedId; });
+        var rank = me ? sorted.findIndex(function (p) { return p.id === me.id; }) + 1 : null;
+
+        var lockedNotice = lockedParticipantMode
+          ? '<div class="participant-locked-banner">Mode Participant — Salle d&#39;attente &amp; réponses</div>'
+          : "";
+
+        if (!me) {
+          return (
+            '<div class="mobile-wrap">' +
+              lockedNotice +
+              '<form class="card" id="joinForm">' +
+                '<div style="text-align:center;margin-bottom:16px;">' +
+                  '<span class="hero-tag" style="background:var(--indigo-light);color:var(--indigo);">SALLE D&#39;ATTENTE</span>' +
+                  '<h2 style="margin:8px 0 4px;">' + escapeHtml(state.quizTitle) + "</h2>" +
+                  '<div style="font-size:12px;color:var(--muted);">Session PIN : <strong>' + escapeHtml(state.pin) + "</strong></div>" +
+                "</div>" +
+                '<div class="field">' +
+                  "<label>Votre pseudo</label>" +
+                  '<input type="text" id="playerNameField" required value="' + escapeHtml(player.name) + '" placeholder="Ex. Alex" />' +
+                "</div>" +
+                '<input type="hidden" id="playerPinField" value="' + escapeHtml(state.pin) + '" />' +
+                '<button type="submit" class="btn btn-indigo" style="width:100%;">Rejoindre la salle d&#39;attente</button>' +
+              "</form>" +
+            "</div>"
+          );
+        }
+
+        var bodyHtml = "";
+        if (state.sessionStatus === "lobby") {
+          bodyHtml =
+            '<div style="text-align:center;padding:24px 8px;">' +
+              '<div style="font-size:28px;margin-bottom:8px;">⏳</div>' +
+              '<h3 style="margin:0 0 6px;">Vous êtes dans la salle d&#39;attente</h3>' +
+              '<p style="color:var(--muted);font-size:14px;margin:0;">L&#39;animateur va bientôt lancer l&#39;activité. Les questions apparaîtront ici dès le lancement.</p>' +
+            "</div>";
+        } else if (state.sessionStatus === "finished") {
+          bodyHtml =
+            '<div style="text-align:center;padding:24px 8px;">' +
+              '<div style="font-size:32px;margin-bottom:8px;">🏆</div>' +
+              '<h3 style="margin:0 0 6px;">Activité terminée !</h3>' +
+              '<p style="color:var(--muted);font-size:14px;margin:0;">Score final : <strong style="color:var(--indigo);">' + me.score + " pts</strong> (Rang #" + rank + ")</p>" +
+            "</div>";
+        } else if (state.sessionStatus === "revealed" && q) {
+          var won = player.selectedAnswerId === q.correctOptionId;
+          bodyHtml =
+            "<div>" +
+              '<div style="text-align:center;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">' +
+                '<div style="font-size:26px;">' + (won ? "🎉" : "💡") + "</div>" +
+                '<div style="font-weight:800;font-size:18px;color:' + (won ? "var(--emerald)" : "var(--rose)") + ';">' +
+                  (won ? "Bonne réponse ! (+" + (me.lastDelta || 0) + " pts)" : "Pas tout à fait — Bonne réponse : " + q.correctOptionId) +
+                "</div>" +
+              "</div>" +
+              (q.explanation
+                ? '<div class="explanation-box"><div class="explanation-title">Explication</div><div style="font-size:13px;">' + escapeHtml(q.explanation) + "</div></div>"
+                : "") +
+            "</div>";
+        } else if (q) {
+          var btns = q.options
+            .map(function (opt, i) {
+              var pal = PALETTE[i] || PALETTE[0];
+              return (
+                '<button class="option-card ' + pal.cls + '" data-answer="' + opt.id + '" style="margin-bottom:10px;">' +
+                  '<span style="display:flex;align-items:center;gap:10px;"><span style="background:rgba(0,0,0,0.2);padding:3px 9px;border-radius:8px;">' + opt.id + "</span><span>" + escapeHtml(opt.text) + "</span></span>" +
+                "</button>"
+              );
+            })
+            .join("");
+
+          var mobileContext = q.context
+            ? '<div class="context-box"><div class="context-label">📋 Contexte</div><div>' + escapeHtml(q.context) + "</div></div>"
+            : "";
+
+          bodyHtml =
+            "<div>" +
+              '<div class="row-flex" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">' +
+                "<span>Question " + (state.currentQuestionIndex + 1) + " / " + state.questions.length + "</span>" +
+                '<span style="color:var(--indigo);">' + (state.sessionStatus === "paused" ? "⏸ En pause" : state.timeLeft + "s restantes") + "</span>" +
+              "</div>" +
+              '<h3 style="margin:0 0 8px;font-size:18px;">' + escapeHtml(q.question) + "</h3>" +
+              mobileContext +
+              (player.selectedAnswerId
+                ? '<div style="text-align:center;padding:20px;border-radius:14px;background:var(--indigo-light);color:var(--indigo);font-weight:800;">Réponse envoyée (' + escapeHtml(player.selectedAnswerId) + ") ✓</div>"
+                : btns) +
+            "</div>";
+        }
+
+        return (
+          '<div class="mobile-wrap">' +
+            lockedNotice +
+            '<div class="card">' +
+              '<div class="row-flex" style="background:var(--bg);padding:10px 14px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px;">' +
+                '<div><div style="font-size:11px;color:var(--muted);">Pseudo</div><div style="font-weight:800;">' + escapeHtml(me.name) + "</div></div>" +
+                '<div style="text-align:right;"><div style="font-size:11px;color:var(--muted);">Score • Rang</div><div style="font-weight:800;color:var(--indigo);">' + me.score + " pts (#" + rank + ")</div></div>" +
+              "</div>" +
+              bodyHtml +
+            "</div>" +
+          "</div>"
+        );
+      }
+
+      function bindEvents() {
+        var homeBtn = document.getElementById("homeBtn");
+        if (homeBtn) homeBtn.onclick = function () { updateState({ view: "home" }); };
+
+        document.querySelectorAll("[data-nav]").forEach(function (el) {
+          el.onclick = function () {
+            var target = el.getAttribute("data-nav");
+            if (target === "player") player.pinInput = state.pin;
+            updateState({ view: target });
+          };
+        });
+
+        var goEditorBtn = document.getElementById("goEditorBtn");
+        if (goEditorBtn) goEditorBtn.onclick = function () { updateState({ view: "editor" }); };
+
+        var goHostBtn = document.getElementById("goHostBtn");
+        if (goHostBtn) goHostBtn.onclick = function () { updateState({ view: "host" }); };
+
+        var cardEditor = document.getElementById("cardEditor");
+        if (cardEditor) cardEditor.onclick = function () { updateState({ view: "editor" }); };
+
+        var cardHost = document.getElementById("cardHost");
+        if (cardHost) cardHost.onclick = function () { updateState({ view: "host" }); };
+
+        var cardPlayer = document.getElementById("cardPlayer");
+        if (cardPlayer) cardPlayer.onclick = function () { player.pinInput = state.pin; updateState({ view: "player" }); };
+
+        var resetAllBtn = document.getElementById("resetAllBtn");
+        if (resetAllBtn) {
+          resetAllBtn.onclick = function () {
+            if (!window.confirm("Réinitialiser le quiz, la progression et les scores ?")) return;
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+              bakedAt: BAKED_AT,
+              view: "home",
+              quizTitle: DEFAULT_TITLE,
+              questions: cloneDefaultQuestions(),
+              pin: makePin(),
+              customBaseUrl: "",
+              sessionStatus: "lobby",
+              currentQuestionIndex: 0,
+              timeLeft: 20,
+              participants: cloneDefaultBots()
+            };
+            player.joinedId = null;
+            player.selectedAnswerId = null;
+            saveState();
+            render();
+          };
+        }
+
+        var quizTitleInput = document.getElementById("quizTitleInput");
+        if (quizTitleInput) {
+          quizTitleInput.onchange = function () {
+            updateState({ quizTitle: quizTitleInput.value });
+          };
+        }
+
+        var exportBakedHtmlBtn = document.getElementById("exportBakedHtmlBtn");
+        if (exportBakedHtmlBtn) {
+          exportBakedHtmlBtn.onclick = exportBakedHtml;
+        }
+
+        var newQuestionBtn = document.getElementById("newQuestionBtn");
+        if (newQuestionBtn) {
+          newQuestionBtn.onclick = function () {
+            resetEditorFields();
+            render();
+          };
+        }
+
+        var cancelEditBtn = document.getElementById("cancelEditBtn");
+        if (cancelEditBtn) {
+          cancelEditBtn.onclick = function () {
+            resetEditorFields();
+            render();
+          };
+        }
+
+        document.querySelectorAll("[data-edit]").forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.getAttribute("data-edit");
+            var found = state.questions.find(function (item) { return item.id === id; });
+            if (!found) return;
+            editor = {
+              editingId: found.id,
+              question: found.question,
+              context: found.context || "",
+              timeLimit: found.timeLimit,
+              points: found.points,
+              explanation: found.explanation || "",
+              correctOptionId: found.correctOptionId,
+              options: ["A", "B", "C", "D"].map(function (letter) {
+                var match = found.options.find(function (o) { return o.id === letter; });
+                return { id: letter, text: match ? match.text : "" };
+              })
+            };
+            render();
+          };
+        });
+
+        document.querySelectorAll("[data-dup]").forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.getAttribute("data-dup");
+            var found = state.questions.find(function (item) { return item.id === id; });
+            if (!found) return;
+            var copy = Object.assign({}, found, {
+              id: "q-" + Date.now(),
+              question: found.question + " (copie)",
+              options: found.options.map(function (o) { return Object.assign({}, o); })
+            });
+            updateState(function (prev) {
+              return Object.assign({}, prev, { questions: prev.questions.concat(copy) });
+            });
+          };
+        });
+
+        document.querySelectorAll("[data-del]").forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.getAttribute("data-del");
+            if (state.questions.length <= 1) {
+              alert("Gardez au moins une question.");
+              return;
+            }
+            updateState(function (prev) {
+              var filtered = prev.questions.filter(function (item) { return item.id !== id; });
+              return Object.assign({}, prev, {
+                questions: filtered,
+                currentQuestionIndex: Math.min(prev.currentQuestionIndex, filtered.length - 1)
+              });
+            });
+          };
+        });
+
+        document.querySelectorAll("[data-move]").forEach(function (btn) {
+          btn.onclick = function () {
+            var parts = btn.getAttribute("data-move").split(":");
+            var idx = Number(parts[0]);
+            var delta = Number(parts[1]);
+            updateState(function (prev) {
+              var target = idx + delta;
+              if (target < 0 || target >= prev.questions.length) return prev;
+              var copy = prev.questions.slice();
+              var moved = copy.splice(idx, 1)[0];
+              copy.splice(target, 0, moved);
+              return Object.assign({}, prev, { questions: copy });
+            });
+          };
+        });
+
+        var questionForm = document.getElementById("questionForm");
+        if (questionForm) {
+          questionForm.onsubmit = function (e) {
+            e.preventDefault();
+            var qText = (document.getElementById("draftQuestion").value || "").trim();
+            var cText = (document.getElementById("draftContext").value || "").trim();
+            var tVal = Number(document.getElementById("draftTime").value) || 20;
+            var pVal = Number(document.getElementById("draftPoints").value) || 1000;
+            var expText = (document.getElementById("draftExplanation").value || "").trim();
+            var radio = document.querySelector('input[name="correctOpt"]:checked');
+            var chosenCorrect = radio ? radio.value : "A";
+
+            var filledOpts = ["A", "B", "C", "D"]
+              .map(function (letter) {
+                var inp = document.querySelector('input[data-opt="' + letter + '"]');
+                return { id: letter, text: inp ? inp.value.trim() : "" };
+              })
+              .filter(function (o) { return o.text.length > 0; });
+
+            if (!qText || filledOpts.length < 2) {
+              alert("Renseignez le titre de la question et au moins 2 choix de réponse.");
+              return;
+            }
+
+            var finalCorrect = filledOpts.some(function (o) { return o.id === chosenCorrect; })
+              ? chosenCorrect
+              : filledOpts[0].id;
+
+            var item = {
+              id: editor.editingId || "q-" + Date.now(),
+              question: qText,
+              context: cText,
+              timeLimit: tVal,
+              points: pVal,
+              explanation: expText,
+              options: filledOpts,
+              correctOptionId: finalCorrect
+            };
+
+            updateState(function (prev) {
+              var exists = prev.questions.some(function (q) { return q.id === item.id; });
+              var nextQ = exists
+                ? prev.questions.map(function (q) { return q.id === item.id ? item : q; })
+                : prev.questions.concat(item);
+              return Object.assign({}, prev, { questions: nextQ });
+            });
+
+            resetEditorFields();
+            render();
+          };
+        }
+
+        var exportJsonBtn = document.getElementById("exportJsonBtn");
+        if (exportJsonBtn) {
+          exportJsonBtn.onclick = function () {
+            var blob = new Blob(
+              [JSON.stringify({ quizTitle: state.quizTitle, questions: state.questions }, null, 2)],
+              { type: "application/json" }
+            );
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "quizlive-" + state.pin + ".json";
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+        }
+
+        var importJsonInput = document.getElementById("importJsonInput");
+        if (importJsonInput) {
+          importJsonInput.onchange = function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              try {
+                var parsed = JSON.parse(String(ev.target.result || "{}"));
+                if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+                  alert("Fichier JSON invalide.");
+                  return;
+                }
+                updateState(function (prev) {
+                  return Object.assign({}, prev, {
+                    quizTitle: parsed.quizTitle || prev.quizTitle,
+                    questions: normalizeQuestions(parsed.questions),
+                    currentQuestionIndex: 0,
+                    sessionStatus: "lobby"
+                  });
+                });
+                alert("Quiz importé !");
+              } catch (err) {
+                alert("Erreur de lecture JSON.");
+              }
+            };
+            reader.readAsText(file);
+          };
+        }
+
+        var startQuizBtn = document.getElementById("startQuizBtn");
+        if (startQuizBtn) startQuizBtn.onclick = startQuiz;
+
+        var restartQuizBtn = document.getElementById("restartQuizBtn");
+        if (restartQuizBtn) restartQuizBtn.onclick = startQuiz;
+
+        var backToLobbyBtn = document.getElementById("backToLobbyBtn");
+        if (backToLobbyBtn) {
+          backToLobbyBtn.onclick = function () {
+            player.selectedAnswerId = null;
+            updateState({ sessionStatus: "lobby", currentQuestionIndex: 0 });
+          };
+        }
+
+        var prevQBtn = document.getElementById("prevQBtn");
+        if (prevQBtn) {
+          prevQBtn.onclick = function () {
+            if (state.sessionStatus === "finished") {
+              goToQuestion(state.questions.length - 1);
+            } else {
+              goToQuestion(state.currentQuestionIndex - 1);
+            }
+          };
+        }
+
+        var pauseBtn = document.getElementById("pauseBtn");
+        if (pauseBtn) {
+          pauseBtn.onclick = function () {
+            updateState({ sessionStatus: state.sessionStatus === "paused" ? "active" : "paused" });
+          };
+        }
+
+        var revealBtn = document.getElementById("revealBtn");
+        if (revealBtn) {
+          revealBtn.onclick = function () {
+            updateState({ sessionStatus: "revealed", timeLeft: 0 });
+          };
+        }
+
+        var nextQBtn = document.getElementById("nextQBtn");
+        if (nextQBtn) {
+          nextQBtn.onclick = function () {
+            goToQuestion(state.currentQuestionIndex + 1);
+          };
+        }
+
+        var simBotsBtn = document.getElementById("simBotsBtn");
+        if (simBotsBtn) {
+          simBotsBtn.onclick = function () {
+            var q = state.questions[state.currentQuestionIndex];
+            if (!q) return;
+            updateState(function (prev) {
+              var nextP = prev.participants.map(function (p) {
+                if (p.lastAnswer) return p;
+                var pick = q.options[Math.floor(Math.random() * q.options.length)].id;
+                var ok = pick === q.correctOptionId;
+                var factor = 0.5 + 0.5 * (prev.timeLeft / Math.max(1, q.timeLimit));
+                var gained = ok ? Math.round(q.points * factor) : 0;
+                return Object.assign({}, p, { lastAnswer: pick, lastDelta: gained, score: p.score + gained });
+              });
+              return Object.assign({}, prev, { participants: nextP });
+            });
+          };
+        }
+
+        function addTestParticipant() {
+          var names = ["Chloé", "Noah", "Manon", "Théo", "Léa", "Enzo", "Sarah", "Arthur"];
+          var used = new Set(state.participants.map(function (p) { return p.name; }));
+          var name = names.find(function (n) { return !used.has(n); }) || "Invité " + (state.participants.length + 1);
+          updateState(function (prev) {
+            return Object.assign({}, prev, {
+              participants: prev.participants.concat({
+                id: "bot-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+                name: name,
+                score: 0,
+                lastDelta: 0,
+                lastAnswer: null
+              })
+            });
+          });
+        }
+
+        var addBotBtn = document.getElementById("addBotBtn");
+        if (addBotBtn) addBotBtn.onclick = addTestParticipant;
+
+        var quickAddBotBtn = document.getElementById("quickAddBotBtn");
+        if (quickAddBotBtn) quickAddBotBtn.onclick = addTestParticipant;
+
+        var testMobileBtn = document.getElementById("testMobileBtn");
+        if (testMobileBtn) {
+          testMobileBtn.onclick = function () {
+            player.pinInput = state.pin;
+            updateState({ view: "player" });
+          };
+        }
+
+        var customUrlInput = document.getElementById("customUrlInput");
+        if (customUrlInput) {
+          customUrlInput.onchange = function () {
+            updateState({ customBaseUrl: customUrlInput.value });
+          };
+        }
+
+        var joinForm = document.getElementById("joinForm");
+        if (joinForm) {
+          joinForm.onsubmit = function (e) {
+            e.preventDefault();
+            var pinEl = document.getElementById("playerPinField");
+            var pinVal = (pinEl ? pinEl.value : state.pin).trim();
+            var nameVal = (document.getElementById("playerNameField").value || "").trim();
+            if (pinVal !== state.pin) {
+              alert("Code PIN incorrect. PIN actuel : " + state.pin);
+              return;
+            }
+            if (!nameVal) return;
+            var id = "player-" + Date.now();
+            player.joinedId = id;
+            player.selectedAnswerId = null;
+            updateState(function (prev) {
+              return Object.assign({}, prev, {
+                participants: prev.participants.concat({
+                  id: id,
+                  name: nameVal,
+                  score: 0,
+                  lastDelta: 0,
+                  lastAnswer: null
+                })
+              });
+            });
+          };
+        }
+
+        document.querySelectorAll("[data-answer]").forEach(function (btn) {
+          btn.onclick = function () {
+            if (!player.joinedId || player.selectedAnswerId) return;
+            if (state.sessionStatus !== "active" && state.sessionStatus !== "paused") return;
+            var choice = btn.getAttribute("data-answer");
+            player.selectedAnswerId = choice;
+            updateState(function (prev) {
+              var q = prev.questions[prev.currentQuestionIndex];
+              var ok = choice === q.correctOptionId;
+              var factor = 0.5 + 0.5 * (prev.timeLeft / Math.max(1, q.timeLimit));
+              var gained = ok ? Math.round(q.points * factor) : 0;
+              return Object.assign({}, prev, {
+                participants: prev.participants.map(function (p) {
+                  return p.id === player.joinedId
+                    ? Object.assign({}, p, { lastAnswer: choice, lastDelta: gained, score: p.score + gained })
+                    : p;
+                })
+              });
+            });
+          };
+        });
+      }
+
+      function render() {
+        var root = document.getElementById("app");
+        var pageHtml = "";
+        if (lockedParticipantMode) {
+          pageHtml = renderPlayer();
+          root.innerHTML =
+            "<header>" +
+              '<div class="header-inner">' +
+                '<div class="brand" style="cursor:default;">' +
+                  '<div class="brand-badge">Q</div>' +
+                  "<div>" +
+                    '<div class="brand-title">' + escapeHtml(state.quizTitle) + "</div>" +
+                    '<div class="brand-sub">Salle Participant • PIN <span class="pin-highlight">' + escapeHtml(state.pin) + "</span></div>" +
+                  "</div>" +
+                "</div>" +
+                '<span class="save-pill">Connecté à la session</span>' +
+              "</div>" +
+            "</header>" +
+            "<main>" + pageHtml + "</main>";
+          bindEvents();
+          return;
+        }
+
+        if (state.view === "editor") pageHtml = renderEditor();
+        else if (state.view === "host") pageHtml = renderHost();
+        else if (state.view === "player") pageHtml = renderPlayer();
+        else pageHtml = renderHome();
+
+        root.innerHTML =
+          "<header>" +
+            '<div class="header-inner">' +
+              '<button class="brand" id="homeBtn">' +
+                '<div class="brand-badge">Q</div>' +
+                "<div>" +
+                  '<div class="brand-title">QuizLive</div>' +
+                  '<div class="brand-sub">Quiz Situationnel • PIN <span class="pin-highlight">' + escapeHtml(state.pin) + "</span></div>" +
+                "</div>" +
+              "</button>" +
+              "<nav>" +
+                '<button class="nav-btn ' + (state.view === "home" ? "active" : "") + '" data-nav="home">Accueil</button>' +
+                '<button class="nav-btn editor ' + (state.view === "editor" ? "active" : "") + '" data-nav="editor">Éditeur (' + state.questions.length + ")</button>" +
+                '<button class="nav-btn host ' + (state.view === "host" ? "active" : "") + '" data-nav="host">Écran Présentateur</button>' +
+                '<button class="nav-btn player ' + (state.view === "player" ? "active" : "") + '" data-nav="player">Aperçu Participant</button>' +
+              "</nav>" +
+              '<span class="save-pill">Auto-save actif ✓</span>' +
+            "</div>" +
+          "</header>" +
+          "<main>" + pageHtml + "</main>";
+
+        bindEvents();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
